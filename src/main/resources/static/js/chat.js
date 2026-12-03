@@ -26,20 +26,18 @@ async function api(path, options = {}) {
 function filters() {
     return {
         dateFrom: document.getElementById('filterFrom').value || null,
-        dateTo: document.getElementById('filterTo').value || null,
-        status: document.getElementById('filterStatus').value || null
+        dateTo: document.getElementById('filterTo').value || null
     };
 }
 
-function filterQuery() {
-    const f = filters();
+function filterQuery(f) {
     const p = new URLSearchParams();
     Object.entries(f).forEach(([k, v]) => { if (v) p.set(k, v); });
     return p.toString();
 }
 
 function resetFilters() {
-    ['filterFrom', 'filterTo', 'filterStatus'].forEach(id => document.getElementById(id).value = '');
+    ['filterFrom', 'filterTo'].forEach(id => document.getElementById(id).value = '');
 }
 
 function scrollBottom() {
@@ -122,7 +120,8 @@ async function loadAiInfo() {
     }
 }
 
-function renderAnswer(container, r) {
+// usedFilters: the filters the answer was produced with, so paging and exports return the same rows.
+function renderAnswer(container, r, usedFilters) {
     if (r.status !== 'SUCCESS') {
         const cls = r.status === 'NOT_ANSWERABLE' ? 'alert-info' : 'alert-warning';
         const icon = r.status === 'NOT_ANSWERABLE' ? 'fa-circle-question' : 'fa-triangle-exclamation';
@@ -141,7 +140,6 @@ function renderAnswer(container, r) {
                 ${r.understanding && r.understanding !== r.explanation ? `<div class="small text-muted">Understood as: ${esc(r.understanding)}</div>` : ''}
             </div>
             <div class="btn-group btn-group-sm">
-                <button class="btn btn-outline-primary" onclick="applyFilters(${id})" title="Re-run with the current filters"><i class="fas fa-filter"></i> Apply filters</button>
                 <button class="btn btn-outline-danger" onclick="exportReport(${id}, 'pdf', this)"><i class="fas fa-file-pdf"></i> PDF</button>
                 <button class="btn btn-outline-success" onclick="exportReport(${id}, 'excel', this)"><i class="fas fa-file-excel"></i> Excel</button>
             </div>
@@ -151,6 +149,7 @@ function renderAnswer(container, r) {
         <div class="chart-box mt-2 ${r.chartType === 'table' ? 'd-none' : ''}" id="chartwrap-${id}"><canvas id="chart-${id}"></canvas></div>
         <div class="table-responsive mt-2" id="table-${id}"></div>
         <div id="pager-${id}"></div>`;
+    container.dataset.filterQuery = filterQuery(usedFilters || {});
     container.dataset.chartType = r.chartType;
     container.dataset.source = r.source;
     container.dataset.duration = r.durationMs;
@@ -247,7 +246,7 @@ async function ask(question, related) {
     try {
         const f = filters();
         const body = await api('/chat/ask', {method: 'POST', body: JSON.stringify({question, ...f})});
-        renderAnswer(loading, body.data);
+        renderAnswer(loading, body.data, f);
     } catch (e) {
         loading.innerHTML = `<div class="alert alert-danger mb-0"><i class="fas fa-circle-xmark"></i> ${esc(e.message)}</div>`;
     } finally {
@@ -263,8 +262,9 @@ async function runReport(reportId, name) {
     const loading = addLoading();
     setBusy(true);
     try {
-        const body = await api(`/reports/${encodeURIComponent(reportId)}/run`, {method: 'POST', body: JSON.stringify({params: {}, ...filters()})});
-        renderAnswer(loading, body.data);
+        const f = filters();
+        const body = await api(`/reports/${encodeURIComponent(reportId)}/run`, {method: 'POST', body: JSON.stringify({params: {}, ...f})});
+        renderAnswer(loading, body.data, f);
     } catch (e) {
         loading.innerHTML = `<div class="alert alert-danger mb-0"><i class="fas fa-circle-xmark"></i> ${esc(e.message)}</div>`;
     } finally {
@@ -287,12 +287,6 @@ async function loadPage(chatId, page, pageSize) {
     } finally {
         table.style.opacity = 1;
     }
-}
-
-function applyFilters(chatId) {
-    const container = document.querySelector(`[data-chat-id="${chatId}"]`);
-    container.dataset.filterQuery = filterQuery();
-    loadPage(chatId, 1);
 }
 
 async function exportReport(chatId, format, btn) {

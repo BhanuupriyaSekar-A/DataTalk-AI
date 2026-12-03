@@ -58,31 +58,21 @@
                 <div class="collapse" id="filtersBox">
                     <div class="filters-card">
                         <div class="row g-2 align-items-end small">
-                            <div class="col-sm-3">
+                            <div class="col-sm-4">
                                 <label class="form-label mb-0" for="filterFrom">Date from</label>
                                 <input type="date" class="form-control form-control-sm" id="filterFrom">
                             </div>
-                            <div class="col-sm-3">
+                            <div class="col-sm-4">
                                 <label class="form-label mb-0" for="filterTo">Date to</label>
                                 <input type="date" class="form-control form-control-sm" id="filterTo">
                             </div>
-                            <div class="col-sm-3">
-                                <label class="form-label mb-0" for="filterStatus">Transaction status</label>
-                                <select class="form-select form-select-sm" id="filterStatus">
-                                    <option value="">All statuses</option>
-                                    <option>APPROVED</option>
-                                    <option>DECLINED</option>
-                                    <option>FAILED</option>
-                                    <option>REFUNDED</option>
-                                </select>
-                            </div>
-                            <div class="col-sm-3">
+                            <div class="col-sm-4">
                                 <button type="button" class="btn btn-sm btn-outline-secondary w-100" onclick="resetFilters()">
                                     <i class="fas fa-filter-circle-xmark"></i> Reset filters
                                 </button>
                             </div>
                         </div>
-                        <div class="form-text">Filters apply to new questions, instant reports and each report's <em>Apply filters</em> button. Dates use the transaction, settlement or event date; status applies to payment transactions.</div>
+                        <div class="form-text">Filters apply to new questions and instant reports. Dates use the transaction, settlement or event date.</div>
                     </div>
                 </div>
             </div>

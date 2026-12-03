@@ -414,6 +414,12 @@ a:hover {
 .navbar.app-header {
     padding-top: 0.4rem;
     padding-bottom: 0.4rem;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+    width: 100%;
 }
 
 .header-btn {
@@ -558,7 +564,7 @@ a:hover {
 .search-app.is-report {
     display: flex;
     flex-direction: column;
-    padding-top: 10vh;
+    padding-top: calc(56px + 10vh);
 }
 
 .search-hero {
@@ -1097,7 +1103,7 @@ html {
     .search-app.is-report .report-panel > .history-panel {
         position: fixed;
         top: calc(56px + 1rem);
-        right: 1rem;
+        left: 1rem;
         bottom: 1rem;
         width: 320px;
         margin: 0;
@@ -1204,9 +1210,9 @@ html {
 }
 
 .search-app.is-report.has-chat {
-    padding-top: 1rem;
+    padding-top: calc(56px + 1rem);
     padding-bottom: 0;
-    min-height: calc(100vh - 60px);
+    min-height: calc(100vh - 56px);
 }
 
 .search-app.is-report.has-chat .report-panel {
